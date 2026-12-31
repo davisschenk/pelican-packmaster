@@ -36,6 +36,7 @@ class ModpackInstall extends Model
         'modpack_id',
         'modpack_name',
         'modpack_version',
+        'version_id',
         'modpack_icon_url',
         'status',
         'steps',

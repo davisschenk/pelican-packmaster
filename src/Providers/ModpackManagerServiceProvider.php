@@ -2,13 +2,14 @@
 
 namespace Cosmii02\ModpackManager\Providers;
 
+use Cosmii02\ModpackManager\Jobs\ApplyPackUpdateJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 class ModpackManagerServiceProvider extends ServiceProvider
 {
-    /** Longer than InstallModpackJob::$timeout, so a running install is never handed out twice. */
-    private const QUEUE_RETRY_AFTER = 3900;
+    /** Longer than any job's timeout, so a running one is never handed out twice. */
+    private const QUEUE_RETRY_AFTER = ApplyPackUpdateJob::TIMEOUT + 600;
 
     public function register(): void
     {
@@ -30,6 +31,12 @@ class ModpackManagerServiceProvider extends ServiceProvider
         // migrations and artisan commands, so none of that is registered here.
         // We only need to wire up our scheduled task.
         $this->scheduleUpdateChecks();
+
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule
+            ->command('packmaster:run-updates')
+            ->everyFiveMinutes()
+            ->withoutOverlapping(30)
+            ->runInBackground());
     }
 
     /**

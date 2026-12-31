@@ -12,6 +12,7 @@ use Cosmii02\ModpackManager\Services\ATLauncherService;
 use Cosmii02\ModpackManager\Services\CurseForgeService;
 use Cosmii02\ModpackManager\Services\FtbService;
 use Cosmii02\ModpackManager\Services\ModrinthService;
+use Cosmii02\ModpackManager\Services\PackPolicies;
 use Cosmii02\ModpackManager\Services\UpdateCheckService;
 use Cosmii02\ModpackManager\Services\ServerLock;
 use Filament\Facades\Filament;
@@ -936,6 +937,11 @@ class ModpackBrowserPage extends Page
         $server   = $this->getServer();
         $provider = $this->selectedModpack['provider'];
 
+        if ($reason = app(PackPolicies::class)->installBlockedReason($server)) {
+            Notification::make()->title($reason)->warning()->send();
+            return;
+        }
+
         if ($this->createBackup) {
             abort_unless(user()?->can(SubuserPermission::BackupCreate, $server), 403);
         }
@@ -1005,6 +1011,7 @@ class ModpackBrowserPage extends Page
             'modpack_id'      => (string) $this->selectedModpack['id'],
             'modpack_name'    => $this->selectedModpack['name'],
             'modpack_version' => $versionLabel,
+            'version_id'      => (string) $this->selectedVersion,
             'modpack_icon_url'=> $this->selectedModpack['iconUrl'] ?? null,
             'status'          => 'pending',
             'steps'           => (new ModpackInstall())->buildInitialSteps(),
@@ -1080,6 +1087,7 @@ class ModpackBrowserPage extends Page
             'modpack_id'       => (string) $this->selectedModpack['id'],
             'modpack_name'     => $modpackName,
             'modpack_version'  => $versionLabel,
+            'version_id'       => (string) $this->selectedVersion,
             'modpack_icon_url' => $this->selectedModpack['iconUrl'] ?? null,
             'status'           => 'installed',
             'steps'            => $steps,

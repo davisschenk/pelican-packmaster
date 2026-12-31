@@ -14,7 +14,7 @@ use Throwable;
 
 class InstallModpackJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, UsesInstallQueue;
 
     public int $timeout = 3600; // 60 min – includes backup, download, loader install, and verification
     public bool $failOnTimeout = true;
@@ -38,9 +38,7 @@ class InstallModpackJob implements ShouldQueue
     ) {
         $this->spec = $spec;
 
-        $connection = config('packmaster.queue_connection');
-        $this->onConnection($connection);
-        $this->onQueue($connection === 'packmaster' ? 'packmaster' : 'default');
+        $this->useInstallQueue();
     }
 
     public function handle(ModpackInstallService $installService): void

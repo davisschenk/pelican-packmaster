@@ -33,6 +33,11 @@ class UpdateCheckService
             ->unique('server_id');
 
         foreach ($records as $record) {
+            // The updater handles these and sends its own notifications.
+            if ($record->server && app(PackPolicies::class)->for($record->server)) {
+                continue;
+            }
+
             try {
                 $result = $this->check($record, $notify);
                 $stats['checked']++;
@@ -185,7 +190,7 @@ class UpdateCheckService
      */
     private function notifyOwner(ModpackInstall $record, string $latest): bool
     {
-        $owner = $record->server?->owner;
+        $owner = $record->server?->user;
 
         if (!$owner) {
             return false;

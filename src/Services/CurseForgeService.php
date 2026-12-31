@@ -776,6 +776,7 @@ class CurseForgeService
             // Mix of MC versions and loader names, e.g. ["1.20.1", "NeoForge"].
             'gameVersions'        => $file['gameVersions'] ?? [],
             // releaseType: 1 = release, 2 = beta, 3 = alpha.
+            'releaseType'         => (int) ($file['releaseType'] ?? 1),
             'prerelease'          => (int) ($file['releaseType'] ?? 1) !== 1,
         ];
     }

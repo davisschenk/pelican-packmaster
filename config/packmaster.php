@@ -20,6 +20,17 @@ return [
         explode(',', (string) env('PACKMASTER_LOCKED_SERVERS', ''))
     ), fn ($id) => $id !== '')),
 
+    // JSON file of update policies declared outside the panel, keyed by server
+    // external ID. They win over policies set on the Pack updates page.
+    'policies_file' => env('PACKMASTER_POLICIES_FILE') ?: null,
+
+    // Where the panel reaches game ports allocated on a loopback or wildcard address.
+    'loopback_address' => env('PACKMASTER_LOOPBACK_ADDRESS') ?: '127.0.0.1',
+
+    // Optional ntfy topic URL for update results.
+    'ntfy_url' => env('PACKMASTER_NTFY_URL') ?: null,
+    'ntfy_token' => env('PACKMASTER_NTFY_TOKEN') ?: null,
+
     // Files always preserved during a modpack update
     'preserved_files' => [
         'eula.txt',

@@ -283,6 +283,7 @@ class ModrinthService
             'loaders'      => $v['loaders'] ?? [],
             'gameVersions' => $v['game_versions'] ?? [],
             'downloads'    => $v['downloads'] ?? 0,
+            'versionType'  => $v['version_type'] ?? 'release',
             'prerelease'   => ($v['version_type'] ?? 'release') !== 'release',
             'files'        => array_map(fn (array $f) => [
                 'url'      => $f['url'],

@@ -2,7 +2,7 @@
 
 Painless Minecraft modpack hosting for [Pelican](https://pelican.dev).
 
-Packmaster is a fork of [Modpack Manager](https://github.com/cosmii02/pelican-modpackmanager) by cosmii02, which provides the pack browser and installer. The fork is adding automatic updates with rollback and one-step server creation; neither is finished yet.
+Packmaster is a fork of [Modpack Manager](https://github.com/cosmii02/pelican-modpackmanager) by cosmii02, which provides the pack browser and installer. The fork adds automatic updates that undo themselves when the server does not start. One-step server creation is planned.
 
 Do not install it next to Modpack Manager: both use the same PHP namespace and database tables.
 
@@ -15,6 +15,32 @@ php artisan queue:work packmaster --timeout=3600
 ```
 
 This is needed for install tracking and cancellation to work when the panel's own queue uses Redis.
+
+## Automatic updates
+
+The **Pack updates** page turns on automatic updates for a CurseForge or Modrinth pack. The server needs at least 2 backup slots. An update:
+
+1. waits for the update window, and for players to leave;
+2. stops the server and takes a full backup;
+3. replaces the pack's files, keeping the world, `server.properties`, `user_jvm_args.txt`, player lists and any files you list;
+4. starts the server and waits until it answers a status request for 30 seconds;
+5. if anything fails after the backup, restores the backup, egg and variables, and does not try that version again.
+
+Changing Minecraft version or mod loader, and downgrading, always needs approval. Rollback only catches packs that fail to install or start.
+
+`php artisan packmaster:run-updates` checks every server; the panel's scheduler runs it every five minutes.
+
+Policies can also be declared outside the panel. Point `PACKMASTER_POLICIES_FILE` at a JSON object keyed by server external ID:
+
+```json
+{"my-server": {"provider": "curseforge", "project": "924189", "version": "latest", "channel": "release", "window": "04:00-06:00", "timezone": "America/Denver"}}
+```
+
+Other settings: `PACKMASTER_NTFY_URL` and `PACKMASTER_NTFY_TOKEN` for notifications, and `PACKMASTER_LOOPBACK_ADDRESS` when the panel cannot reach loopback allocations on `127.0.0.1`.
+
+## Tests
+
+`php tests/support.php` needs only PHP. `php tests/updater.php /path/to/panel` writes to the panel's database, so only run it on a disposable one.
 
 ## Servers managed elsewhere
 
