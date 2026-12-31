@@ -25,9 +25,7 @@ class PackVersions
             return array_map(fn (array $v) => PackVersion::fromModrinth($v, $modrinth->getPrimaryFileUrl($v['files'])), $versions);
         }
 
-        $clientFiles = array_filter($versions, fn (array $f) => !$f['isServerPack'] && empty($f['parentProjectFileId']));
-
-        return array_values(array_map(PackVersion::fromCurseForge(...), $clientFiles));
+        return PackVersion::listFromCurseForge($versions);
     }
 
     /**
@@ -57,6 +55,30 @@ class PackVersions
         return PackVersion::fromCurseForge($file);
     }
 
+    /**
+     * Find the version a policy pins, looking harder for its server pack than the
+     * list does. Null when the version does not exist.
+     *
+     * @param  PackVersion[]  $versions
+     */
+    public function pinned(PackPolicy $policy, array $versions): ?PackVersion
+    {
+        $version = $this->find($policy, $policy->version, $versions);
+        if (!$version || $policy->accepts($version)) {
+            return $version;
+        }
+
+        $serverPack = Cache::remember(
+            "packmaster:server-pack:{$policy->project}:{$version->id}",
+            now()->addMinutes(30),
+            fn () => ['id' => app(CurseForgeService::class)->findServerPackForFile((int) $policy->project, (int) $version->id)['id'] ?? null],
+        )['id'];
+
+        return $serverPack === null ? $version : new PackVersion(
+            $version->id, $version->label, $version->date, $version->stability, $version->minecraft, $version->loaders, (string) $serverPack,
+        );
+    }
+
     /** @return array{id: string, name: string, icon: ?string} */
     public function project(PackPolicy $policy): array
     {
@@ -80,6 +102,7 @@ class PackVersions
                 'mod_id' => (int) $policy->project,
                 'file_id' => (int) $version->id,
                 'preferred_loader' => $version->loaders[0] ?? null,
+                'require_server_pack' => $policy->requireServerPack,
             ]
             : [
                 'provider' => 'modrinth',

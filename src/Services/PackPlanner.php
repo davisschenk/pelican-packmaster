@@ -223,15 +223,21 @@ class PackPlanner
     private function firstVersion(PackPolicy $policy, array $versions): PackVersion
     {
         if ($policy->isPinned()) {
-            return $this->versions->find($policy, $policy->version, $versions)
+            $version = $this->versions->pinned($policy, $versions)
                 ?? throw new RuntimeException("Version {$policy->version} does not exist.");
+            if (!$policy->accepts($version)) {
+                throw new RuntimeException("{$version->label} has no server pack. Pin another version, or allow building the server from the client pack.");
+            }
+
+            return $version;
         }
 
         return collect($versions)
             ->filter(fn (PackVersion $v) => $v->stability <= PackPolicy::CHANNELS[$policy->channel]
+                && $policy->accepts($v)
                 && $v->date <= now()->subDays($policy->minimumAgeDays))
             ->sortByDesc(fn (PackVersion $v) => $v->date)
-            ->first() ?? throw new RuntimeException('No version matches the release channel and minimum age.');
+            ->first() ?? throw new RuntimeException('No version matches the release channel, minimum age and server pack requirement.');
     }
 
     /**
@@ -240,9 +246,9 @@ class PackPlanner
      */
     private function withPinned(PackPolicy $policy, array $versions): array
     {
-        $pinned = $policy->isPinned() ? $this->versions->find($policy, $policy->version, $versions) : null;
+        $pinned = $policy->isPinned() ? $this->versions->pinned($policy, $versions) : null;
 
-        return $pinned && !in_array($pinned, $versions, true) ? [...$versions, $pinned] : $versions;
+        return $pinned ? [$pinned, ...$versions] : $versions;
     }
 
     /** @return string[] */
@@ -295,6 +301,7 @@ class PackPlanner
             'only_when_empty' => $policy->onlyWhenEmpty,
             'keep' => $policy->keep,
             'start_timeout_minutes' => $policy->startTimeoutMinutes,
+            'require_server_pack' => $policy->requireServerPack,
         ];
     }
 

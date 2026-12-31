@@ -26,6 +26,8 @@ The **Pack updates** page turns on automatic updates for a CurseForge or Modrint
 4. starts the server and waits until it answers a status request for 30 seconds;
 5. if anything fails after the backup, restores the backup, egg and variables, and does not try that version again.
 
+CurseForge versions without an official server pack are skipped by default, because a server built from the client pack can include client-only mods. Turn that off with `"require_server_pack": false` or on the page.
+
 Changing Minecraft version or mod loader, and downgrading, always needs approval. Rollback only catches packs that fail to install or start.
 
 `php artisan packmaster:run-updates` checks every server; the panel's scheduler runs it every five minutes.

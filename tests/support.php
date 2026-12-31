@@ -61,6 +61,19 @@ check('pinned downgrade needs approval', ['0', true], $decide([$one, $v('0', '20
 check('pinned rejected', [null, false], $decide([$one, $v('2', '2026-06-10')], ['version' => '2'], ['2']));
 throws('pinned missing', fn () => $decide([$one], ['version' => '9']));
 
+$bare = new PackVersion('4', 'v4', $at('2026-06-25'), 1, ['1.20.1'], ['forge']);
+$curseforge = ['provider' => 'curseforge', 'project' => '77'];
+check('no server pack is skipped', ['2', false], $decide([$one, $v('2', '2026-06-10'), $bare], $curseforge));
+check('server pack is optional', ['4', false], $decide([$one, $bare], $curseforge + ['require_server_pack' => false]));
+check('modrinth has no server packs', ['4', false], $decide([$one, $bare]));
+throws('pinned without a server pack', fn () => $decide([$one, $bare], $curseforge + ['version' => '4']));
+
+$file = fn (int $id, array $data = []) => $data + ['id' => $id, 'displayName' => "f{$id}", 'fileDate' => '2026-06-01', 'isServerPack' => false, 'serverPackFileId' => null, 'parentProjectFileId' => null, 'alternateFileId' => null];
+$listed = PackVersion::listFromCurseForge([
+    $file(1, ['serverPackFileId' => 11]), $file(2), $file(3), $file(22, ['isServerPack' => true, 'parentProjectFileId' => 2]),
+]);
+check('server packs are linked from either side', [['1', '11'], ['2', '22'], ['3', null]], array_map(fn ($version) => [$version->id, $version->serverPackId], $listed));
+
 $open = fn (string $window, string $time, string $zone = 'UTC') => $policy(['window' => $window, 'timezone' => $zone])->windowIsOpen($at($time));
 check('window open', true, $open('04:00-06:00', '2026-01-01 04:00'));
 check('window end is exclusive', false, $open('04:00-06:00', '2026-01-01 06:00'));

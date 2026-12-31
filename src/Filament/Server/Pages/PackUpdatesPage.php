@@ -79,6 +79,7 @@ class PackUpdatesPage extends Page
                     'only_when_empty' => true,
                     'keep' => [],
                     'start_timeout_minutes' => 20,
+                    'require_server_pack' => true,
                 ])
                 ->schema([
                     Toggle::make('enabled')->label('Update automatically'),
@@ -87,6 +88,10 @@ class PackUpdatesPage extends Page
                     TextInput::make('window')->label('Only between')->placeholder('04:00-06:00')->helperText('Leave empty for any time.'),
                     Select::make('timezone')->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list()))->searchable()->required(),
                     Toggle::make('only_when_empty')->label('Only when nobody is playing'),
+                    Toggle::make('require_server_pack')
+                        ->label('Only versions with a server pack')
+                        ->helperText('Without one, the server is built from the client pack, which can include mods that stop it from starting.')
+                        ->visible(PackPolicies::installed($server)?->provider === 'curseforge'),
                     TagsInput::make('keep')->label('Files to keep')->placeholder('config/example.json')->helperText('Pack settings you changed yourself. The world, server.properties and player lists are always kept.'),
                     TextInput::make('start_timeout_minutes')->label('Minutes to wait for the server to start')->numeric()->minValue(1)->maxValue(120)->required(),
                 ])

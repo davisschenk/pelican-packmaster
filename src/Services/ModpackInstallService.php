@@ -452,6 +452,10 @@ class ModpackInstallService
             ];
         }
 
+        if ($spec['require_server_pack'] ?? false) {
+            throw new RuntimeException('This version has no server pack.');
+        }
+
         $record->appendLog('No official server pack available — building one from the client pack.');
         return ['mode' => 'curseforge_build', 'archiveUrl' => $cf->getDownloadUrl($modId, $fileId), 'loader' => $cfLoader, 'mc' => $cfMc, 'version' => null];
     }

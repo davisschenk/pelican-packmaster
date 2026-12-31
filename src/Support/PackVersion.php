@@ -38,6 +38,31 @@ final class PackVersion
         );
     }
 
+    /**
+     * The client files in a CurseForge listing. Some projects only link a server
+     * pack to its client file from the server pack's side.
+     *
+     * @param  array<int, array<string, mixed>>  $files
+     * @return self[]
+     */
+    public static function listFromCurseForge(array $files): array
+    {
+        $isServerPack = fn (array $file) => $file['isServerPack'] || !empty($file['parentProjectFileId']);
+        $serverPacks = [];
+        foreach (array_filter($files, $isServerPack) as $file) {
+            foreach (['parentProjectFileId', 'alternateFileId'] as $link) {
+                if (!empty($file[$link])) {
+                    $serverPacks[(string) $file[$link]] = $file['id'];
+                }
+            }
+        }
+
+        return array_values(array_map(
+            fn (array $file) => self::fromCurseForge(['serverPackFileId' => $file['serverPackFileId'] ?: ($serverPacks[(string) $file['id']] ?? null)] + $file),
+            array_filter($files, fn (array $file) => !$isServerPack($file))
+        ));
+    }
+
     /** @param array<string, mixed> $version a version from ModrinthService */
     public static function fromModrinth(array $version, ?string $url): self
     {

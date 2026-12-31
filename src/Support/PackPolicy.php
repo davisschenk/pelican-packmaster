@@ -30,6 +30,7 @@ final class PackPolicy
         public readonly bool $onlyWhenEmpty = true,
         public readonly array $keep = [],
         public readonly int $startTimeoutMinutes = 20,
+        public readonly bool $requireServerPack = true,
     ) {
         if (!in_array($provider, self::PROVIDERS, true)) {
             throw new InvalidArgumentException("Unsupported pack provider '{$provider}'.");
@@ -71,7 +72,14 @@ final class PackPolicy
             onlyWhenEmpty: (bool) ($data['only_when_empty'] ?? true),
             keep: array_values($data['keep'] ?? []),
             startTimeoutMinutes: (int) ($data['start_timeout_minutes'] ?? 20),
+            requireServerPack: (bool) ($data['require_server_pack'] ?? true),
         );
+    }
+
+    /** Modrinth packs mark client-only files, so only CurseForge needs a separate server pack. */
+    public function accepts(PackVersion $version): bool
+    {
+        return $this->provider !== 'curseforge' || !$this->requireServerPack || $version->serverPackId !== null;
     }
 
     public function isPinned(): bool

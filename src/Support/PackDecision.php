@@ -44,6 +44,7 @@ final class PackDecision
             && $v->id !== $installed->id
             && $v->date <= $publishedBefore
             && $v->stability <= PackPolicy::CHANNELS[$policy->channel]
+            && $policy->accepts($v)
             && !in_array($v->id, $rejected, true));
         usort($candidates, fn (PackVersion $a, PackVersion $b) => $b->date <=> $a->date);
 
@@ -74,6 +75,9 @@ final class PackDecision
             }
             if ($version->id === $installed->id || in_array($version->id, $rejected, true)) {
                 return self::none();
+            }
+            if (!$policy->accepts($version)) {
+                throw new \RuntimeException("{$version->label} has no server pack. Pin another version, or allow building the server from the client pack.");
             }
 
             return $version->date < $installed->date

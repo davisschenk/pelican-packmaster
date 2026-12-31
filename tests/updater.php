@@ -141,6 +141,11 @@ class FakeVersions extends PackVersions
         return $this->list;
     }
 
+    public function pinned(PackPolicy $policy, array $versions): ?PackVersion
+    {
+        return $this->find($policy, $policy->version, $versions);
+    }
+
     public function project(PackPolicy $policy): array
     {
         return ['id' => $policy->project, 'name' => 'Test Pack', 'icon' => null];
@@ -411,6 +416,13 @@ file_put_contents($file = tempnam(sys_get_temp_dir(), 'policies'), json_encode([
 config(['packmaster.policies_file' => $file]);
 check('declared pack is adopted from the egg', ['Up to date.', '1'], [$s->check(), $s->installed()]);
 check('adopting starts nothing', null, $s->update());
+
+// Pinning a version without a server pack stops with a reason, before anything changes.
+$s->versions->list[] = new PackVersion('3', 'v3', now()->subDays(5)->toDateTimeImmutable(), 1, ['1.20.1'], ['forge']);
+file_put_contents($file, json_encode(['nix:test' => ['provider' => 'curseforge', 'project' => '77', 'version' => '3']]));
+app()->forgetInstance(PackPlanner::class);
+check('pinned version without a server pack is refused', true, str_starts_with($s->check(), 'Problem: v3 has no server pack.'));
+check('refusing starts nothing', null, $s->update());
 
 // A real status request over TCP.
 $listener = stream_socket_server('tcp://127.0.0.1:0');
