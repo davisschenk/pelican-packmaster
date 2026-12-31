@@ -10,6 +10,7 @@ use Cosmii02\ModpackManager\Services\CurseForgeService;
 use Cosmii02\ModpackManager\Services\HangarService;
 use Cosmii02\ModpackManager\Services\ModrinthService;
 use Cosmii02\ModpackManager\Services\SpigetService;
+use Cosmii02\ModpackManager\Services\ServerLock;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -189,6 +190,7 @@ class ModBrowserPage extends Page
 
         return parent::canAccess()
             && $server instanceof Server
+            && !ServerLock::isLocked($server)
             && self::eggHasAllowedTag($server)
             && user()?->can(self::MANAGE_PERMISSION, $server);
     }
@@ -212,7 +214,8 @@ class ModBrowserPage extends Page
 
     private function userCanManage(): bool
     {
-        return (bool) user()?->can(self::MANAGE_PERMISSION, $this->getServer());
+        return !ServerLock::isLocked($this->getServer())
+            && user()?->can(self::MANAGE_PERMISSION, $this->getServer());
     }
 
     private function authorizeManage(): void

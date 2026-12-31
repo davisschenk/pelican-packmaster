@@ -16,6 +16,10 @@ php artisan queue:work packmaster --timeout=3600
 
 This is needed for install tracking and cancellation to work when the panel's own queue uses Redis.
 
+## Servers managed elsewhere
+
+Set `PACKMASTER_LOCKED_SERVERS` to a comma-separated list of server external IDs to keep Packmaster away from servers whose pack is managed by another tool.
+
 ## Pack browser and installer
 
 Browse, install, update and switch Minecraft modpacks directly from the Pelican server panel.

@@ -13,6 +13,13 @@ return [
         fn ($t) => $t !== ''
     )),
 
+    // Comma-separated external IDs of servers whose pack is managed elsewhere.
+    // The Modpacks and Mods pages are hidden and refuse changes on them.
+    'locked_servers' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('PACKMASTER_LOCKED_SERVERS', ''))
+    ), fn ($id) => $id !== '')),
+
     // Files always preserved during a modpack update
     'preserved_files' => [
         'eula.txt',
