@@ -34,7 +34,7 @@ class FtbService
     {
         return Http::baseUrl(self::BASE_URL)
             ->acceptJson()
-            ->withHeaders(['User-Agent' => 'pelican-modpack-manager/1.0'])
+            ->withHeaders(['User-Agent' => 'pelican-packmaster/1.0'])
             ->timeout(30);
     }
 
@@ -99,7 +99,7 @@ class FtbService
             fn ($id) => $pool->as((string) $id)
                 ->baseUrl(self::BASE_URL)
                 ->acceptJson()
-                ->withHeaders(['User-Agent' => 'pelican-modpack-manager/1.0'])
+                ->withHeaders(['User-Agent' => 'pelican-packmaster/1.0'])
                 ->timeout(30)
                 ->get("/modpack/{$id}"),
             $ids

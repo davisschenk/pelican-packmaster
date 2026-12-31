@@ -19,7 +19,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
 
     public function getId(): string
     {
-        return 'modpack-manager';
+        return 'packmaster';
     }
 
     public function register(Panel $panel): void
@@ -52,13 +52,13 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
     public function getSettingsFormData(): array
     {
         return [
-            'curseforge_api_key' => config('modpack-manager.curseforge_api_key'),
-            'modrinth_token'     => config('modpack-manager.modrinth_token'),
-            'required_egg_tags'  => config('modpack-manager.required_egg_tags'),
-            'disable_egg_switching' => (bool) config('modpack-manager.disable_egg_switching'),
-            'store_metadata'     => (bool) config('modpack-manager.store_metadata'),
-            'navigation_sort'    => (int) config('modpack-manager.navigation_sort'),
-            'remote_download_concurrency' => (int) config('modpack-manager.remote_download_concurrency'),
+            'curseforge_api_key' => config('packmaster.curseforge_api_key'),
+            'modrinth_token'     => config('packmaster.modrinth_token'),
+            'required_egg_tags'  => config('packmaster.required_egg_tags'),
+            'disable_egg_switching' => (bool) config('packmaster.disable_egg_switching'),
+            'store_metadata'     => (bool) config('packmaster.store_metadata'),
+            'navigation_sort'    => (int) config('packmaster.navigation_sort'),
+            'remote_download_concurrency' => (int) config('packmaster.remote_download_concurrency'),
         ];
     }
 
@@ -74,7 +74,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                         ->revealable()
                         ->placeholder('Enter your CurseForge API key')
                         ->helperText('Get your key at https://console.curseforge.com')
-                        ->default(fn () => config('modpack-manager.curseforge_api_key')),
+                        ->default(fn () => config('packmaster.curseforge_api_key')),
                 ]),
 
             Section::make('Modrinth')
@@ -86,7 +86,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                         ->revealable()
                         ->placeholder('mrp_xxxxxxxx')
                         ->helperText('Create a token at https://modrinth.com/settings/pats')
-                        ->default(fn () => config('modpack-manager.modrinth_token')),
+                        ->default(fn () => config('packmaster.modrinth_token')),
                 ]),
 
             Section::make('Server visibility')
@@ -96,7 +96,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                         ->label('Required egg tags')
                         ->placeholder('Add a tag')
                         ->helperText('Default: minecraft. Press Enter to add each tag.')
-                        ->default(fn () => config('modpack-manager.required_egg_tags')),
+                        ->default(fn () => config('packmaster.required_egg_tags')),
                 ]),
 
             Section::make('Egg switching')
@@ -105,7 +105,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                     Toggle::make('disable_egg_switching')
                         ->label('No egg switching')
                         ->helperText('When enabled, installs and reinstalls leave the server\'s egg, variables, startup command, and Docker image untouched and skip egg reinstalls. Off by default.')
-                        ->default(fn () => (bool) config('modpack-manager.disable_egg_switching')),
+                        ->default(fn () => (bool) config('packmaster.disable_egg_switching')),
                 ]),
 
             Section::make('Installed-pack tracking')
@@ -113,8 +113,8 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                 ->schema([
                     Toggle::make('store_metadata')
                         ->label('Store modpack info in server files')
-                        ->helperText('Writes a .modpack-manager.json file to each server after install. The Modpacks page reads it to recover the current pack when no install record exists. Off by default.')
-                        ->default(fn () => (bool) config('modpack-manager.store_metadata')),
+                        ->helperText('Writes a .packmaster.json file to each server after install. The Modpacks page reads it to recover the current pack when no install record exists. Off by default.')
+                        ->default(fn () => (bool) config('packmaster.store_metadata')),
                 ]),
 
             Section::make('Sidebar')
@@ -126,7 +126,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                         ->step(1)
                         ->placeholder('50')
                         ->helperText('Sort weight for the sidebar entry. Lower numbers appear higher up; most core pages sit between 0 and 100. Default: 50.')
-                        ->default(fn () => (int) config('modpack-manager.navigation_sort')),
+                        ->default(fn () => (int) config('packmaster.navigation_sort')),
                 ]),
 
             Section::make('Downloads')
@@ -139,7 +139,7 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                         ->minValue(1)
                         ->placeholder('3')
                         ->helperText('Number of files pulled onto the server at once during install. Each file is fetched by Wings directly from the source (e.g. CurseForge\'s CDN), so this caps both Wings\' simultaneous remote downloads and concurrent CurseForge fetches. 3 is a safe default; raise it only if you know your Wings config and API limits allow more.')
-                        ->default(fn () => (int) config('modpack-manager.remote_download_concurrency')),
+                        ->default(fn () => (int) config('packmaster.remote_download_concurrency')),
                 ]),
 
             Section::make('About')
@@ -156,11 +156,11 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
         $values = [];
 
         if (array_key_exists('curseforge_api_key', $data)) {
-            $values['MODPACK_MANAGER_CURSEFORGE_API_KEY'] = trim((string) $data['curseforge_api_key']);
+            $values['PACKMASTER_CURSEFORGE_API_KEY'] = trim((string) $data['curseforge_api_key']);
         }
 
         if (array_key_exists('modrinth_token', $data)) {
-            $values['MODPACK_MANAGER_MODRINTH_TOKEN'] = trim((string) $data['modrinth_token']);
+            $values['PACKMASTER_MODRINTH_TOKEN'] = trim((string) $data['modrinth_token']);
         }
 
         if (array_key_exists('required_egg_tags', $data)) {
@@ -169,23 +169,23 @@ class ModpackManagerPlugin implements Plugin, HasPluginSettings
                 array_map(fn ($t) => trim((string) $t), $tags),
                 fn ($t) => $t !== ''
             ));
-            $values['MODPACK_MANAGER_EGG_TAGS'] = implode(',', $tags);
+            $values['PACKMASTER_EGG_TAGS'] = implode(',', $tags);
         }
 
         if (array_key_exists('disable_egg_switching', $data)) {
-            $values['MODPACK_MANAGER_DISABLE_EGG_SWITCHING'] = $data['disable_egg_switching'] ? 'true' : 'false';
+            $values['PACKMASTER_DISABLE_EGG_SWITCHING'] = $data['disable_egg_switching'] ? 'true' : 'false';
         }
 
         if (array_key_exists('store_metadata', $data)) {
-            $values['MODPACK_MANAGER_STORE_METADATA'] = $data['store_metadata'] ? 'true' : 'false';
+            $values['PACKMASTER_STORE_METADATA'] = $data['store_metadata'] ? 'true' : 'false';
         }
 
         if (array_key_exists('navigation_sort', $data)) {
-            $values['MODPACK_MANAGER_NAV_SORT'] = (string) (int) $data['navigation_sort'];
+            $values['PACKMASTER_NAV_SORT'] = (string) (int) $data['navigation_sort'];
         }
 
         if (array_key_exists('remote_download_concurrency', $data)) {
-            $values['MODPACK_MANAGER_REMOTE_DOWNLOAD_CONCURRENCY'] = (string) max(1, (int) $data['remote_download_concurrency']);
+            $values['PACKMASTER_REMOTE_DOWNLOAD_CONCURRENCY'] = (string) max(1, (int) $data['remote_download_concurrency']);
         }
 
         $this->writeToEnvironment($values);

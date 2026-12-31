@@ -22,7 +22,7 @@ class HangarService
     public function __construct()
     {
         $this->client = Http::withHeaders([
-            'User-Agent' => 'pelican-modpack-manager/1.7.3 (+https://github.com/cosmii02/pelican-modpackmanager)',
+            'User-Agent' => 'pelican-packmaster/1.7.3 (+https://github.com/davisschenk/pelican-packmaster)',
             'Accept'     => 'application/json',
         ])->baseUrl(self::BASE_URL)->timeout(20);
     }

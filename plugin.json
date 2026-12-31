@@ -1,10 +1,10 @@
 {
-    "id": "modpack-manager",
-    "name": "Modpack/Mod/Plugin Manager",
-    "author": "cosmii02",
-    "version": "1.7.4",
+    "id": "packmaster",
+    "name": "Packmaster",
+    "author": "davisschenk",
+    "version": "0.1.0",
     "description": "Browse, install, and update Minecraft modpacks — plus individual mods and plugins — from CurseForge, Modrinth, FTB and ATLauncher directly from the server panel.",
-    "update_url": "https://pelican.dev/plugins/modpack-manager/update.json",
+    "update_url": "https://github.com/davisschenk/pelican-packmaster/releases/latest/download/update.json",
     "category": "plugin",
     "namespace": "Cosmii02\\ModpackManager",
     "class": "ModpackManagerPlugin",
@@ -14,5 +14,6 @@
     ],
     "panel_version": "^1.0.0-beta36",
     "api_version": 1,
-    "composer_packages": []
+    "composer_packages": [],
+    "url": "https://github.com/davisschenk/pelican-packmaster"
 }

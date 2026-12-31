@@ -30,7 +30,7 @@ class SpigetService
     public function __construct()
     {
         $this->client = Http::withHeaders([
-            'User-Agent' => 'pelican-modpack-manager/1.7.3 (+https://github.com/cosmii02/pelican-modpackmanager)',
+            'User-Agent' => 'pelican-packmaster/1.7.3 (+https://github.com/davisschenk/pelican-packmaster)',
             'Accept'     => 'application/json',
         ])->baseUrl(self::BASE_URL)->timeout(20);
     }
@@ -155,7 +155,7 @@ class SpigetService
         }
 
         try {
-            $response = Http::withHeaders(['User-Agent' => 'pelican-modpack-manager/1.7.3 (+https://github.com/cosmii02/pelican-modpackmanager)'])
+            $response = Http::withHeaders(['User-Agent' => 'pelican-packmaster/1.7.3 (+https://github.com/davisschenk/pelican-packmaster)'])
                 ->withoutRedirecting()
                 ->timeout(20)
                 ->get($url);
@@ -232,7 +232,7 @@ class SpigetService
         $missing = [];
 
         foreach ($ids as $id) {
-            $cached = Cache::get("modpack-manager:spiget:author:{$id}");
+            $cached = Cache::get("packmaster:spiget:author:{$id}");
             if (is_string($cached)) {
                 $names[$id] = $cached;
             } else {
@@ -247,7 +247,7 @@ class SpigetService
         try {
             $responses = Http::pool(fn (Pool $pool) => array_map(
                 fn (int $id) => $pool->as((string) $id)
-                    ->withHeaders(['User-Agent' => 'pelican-modpack-manager/1.7.3 (+https://github.com/cosmii02/pelican-modpackmanager)', 'Accept' => 'application/json'])
+                    ->withHeaders(['User-Agent' => 'pelican-packmaster/1.7.3 (+https://github.com/davisschenk/pelican-packmaster)', 'Accept' => 'application/json'])
                     ->timeout(10)
                     ->get(self::BASE_URL . "/authors/{$id}", ['fields' => 'id,name']),
                 $missing
@@ -263,7 +263,7 @@ class SpigetService
                 $name = trim((string) $response->json('name'));
                 if ($name !== '') {
                     $names[$id] = $name;
-                    Cache::put("modpack-manager:spiget:author:{$id}", $name, now()->addWeek());
+                    Cache::put("packmaster:spiget:author:{$id}", $name, now()->addWeek());
                 }
             }
         }

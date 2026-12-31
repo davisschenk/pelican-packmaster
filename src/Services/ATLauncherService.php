@@ -78,7 +78,7 @@ class ATLauncherService
      */
     private function allPacks(): array
     {
-        return Cache::remember('modpack-manager:atlauncher:packs', now()->addMinutes(15), function () {
+        return Cache::remember('packmaster:atlauncher:packs', now()->addMinutes(15), function () {
             $response = $this->client()->get(self::API_URL . '/packs/full/all');
 
             if ($response->failed()) {

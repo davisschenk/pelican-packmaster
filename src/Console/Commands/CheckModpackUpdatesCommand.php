@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class CheckModpackUpdatesCommand extends Command
 {
-    protected $signature = 'modpack-manager:check-updates
+    protected $signature = 'packmaster:check-updates
                             {--no-notify : Check and record updates without sending notifications}';
 
     protected $description = 'Check installed modpacks for newer versions and notify server owners.';

@@ -31,7 +31,7 @@ jobs:
       - name: Build plugin zip
         run: |
           set -euo pipefail
-          rm -rf build && mkdir -p build/modpack-manager
+          rm -rf build && mkdir -p build/packmaster
           rsync -a \
             --exclude '.git' \
             --exclude '.github' \
@@ -40,29 +40,29 @@ jobs:
             --exclude '*.tar.gz' \
             --exclude '*.zip' \
             --exclude 'update.json' \
-            ./ build/modpack-manager/
+            ./ build/packmaster/
 
           # Stamp the outgoing User-Agent with the released version so CurseForge,
           # Modrinth and FTB see an accurate one without it having to be hand-edited
-          # each release. Only our own `pelican-modpack-manager/<version>` token is
+          # each release. Only our own `pelican-packmaster/<version>` token is
           # rewritten: the version is replaced in place, so Modrinth's trailing
           # "(contact)" suffix survives, and ATLauncher's deliberately browser-like
           # UA is never matched. This edits the build copy only -- the committed
           # source keeps whatever version it has.
           VERSION="${{ steps.ver.outputs.version }}"
-          find build/modpack-manager/src -name '*.php' -print0 \
-            | xargs -0 sed -i -E "s#pelican-modpack-manager/[0-9][0-9A-Za-z._-]*#pelican-modpack-manager/${VERSION}#g"
+          find build/packmaster/src -name '*.php' -print0 \
+            | xargs -0 sed -i -E "s#pelican-packmaster/[0-9][0-9A-Za-z._-]*#pelican-packmaster/${VERSION}#g"
           echo "--- stamped user agents ---"
-          grep -rn "pelican-modpack-manager/" build/modpack-manager/src
-          if grep -rn "pelican-modpack-manager/" build/modpack-manager/src | grep -v "pelican-modpack-manager/${VERSION}"; then
+          grep -rn "pelican-packmaster/" build/packmaster/src
+          if grep -rn "pelican-packmaster/" build/packmaster/src | grep -v "pelican-packmaster/${VERSION}"; then
             echo "::error::A User-Agent listed above was left on a stale version"
             exit 1
           fi
 
-          ( cd build && zip -r -q -X ../modpack-manager.zip modpack-manager -x '*.DS_Store' )
+          ( cd build && zip -r -q -X ../packmaster.zip packmaster -x '*.DS_Store' )
           echo "--- zip contents (top level) ---"
-          unzip -l modpack-manager.zip | head -n 20
-          unzip -l modpack-manager.zip | grep -q 'modpack-manager/plugin.json'
+          unzip -l packmaster.zip | head -n 20
+          unzip -l packmaster.zip | grep -q 'packmaster/plugin.json'
 
       # Pelican fetches this file from the `update_url` in plugin.json to decide
       # whether an update is available. It is regenerated on every release and
@@ -76,7 +76,7 @@ jobs:
           {
               "*": {
                   "version": "${{ steps.ver.outputs.version }}",
-                  "download_url": "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/modpack-manager.zip"
+                  "download_url": "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/packmaster.zip"
               }
           }
           EOF
@@ -90,5 +90,5 @@ jobs:
           generate_release_notes: true
           make_latest: true
           files: |
-            modpack-manager.zip
+            packmaster.zip
             update.json

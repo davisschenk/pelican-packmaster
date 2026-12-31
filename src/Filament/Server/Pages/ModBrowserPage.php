@@ -49,7 +49,7 @@ class ModBrowserPage extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-puzzle-piece';
     protected static ?string $navigationLabel = 'Mods';
     protected static ?string $slug            = 'mods';
-    protected string         $view            = 'modpack-manager::filament.server.pages.mod-browser-page';
+    protected string         $view            = 'packmaster::filament.server.pages.mod-browser-page';
 
     /**
      * Sit directly below the Modpacks entry: it uses `navigation_sort` (default 50),
@@ -57,7 +57,7 @@ class ModBrowserPage extends Page
      */
     public static function getNavigationSort(): ?int
     {
-        return (int) config('modpack-manager.navigation_sort', 50) + 1;
+        return (int) config('packmaster.navigation_sort', 50) + 1;
     }
 
     // ─── State ────────────────────────────────────────────────────────────────
@@ -195,7 +195,7 @@ class ModBrowserPage extends Page
 
     private static function eggHasAllowedTag(Server $server): bool
     {
-        $required = array_map('strtolower', config('modpack-manager.required_egg_tags', ['minecraft']));
+        $required = array_map('strtolower', config('packmaster.required_egg_tags', ['minecraft']));
 
         if (empty($required)) {
             return true;

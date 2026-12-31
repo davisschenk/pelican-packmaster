@@ -49,7 +49,7 @@ class ModpackInstallService
     private const BUNDLE_MAX_FILE_BYTES = 1024 * 1024;
     private const BUNDLE_PART_BYTES = 64 * 1024 * 1024;
     private const BUNDLE_DOWNLOAD_CONCURRENCY = 24;
-    private const BUNDLE_DIR = 'modpack-manager';
+    private const BUNDLE_DIR = 'packmaster';
     private const ARCHIVE_JUNK = ['__MACOSX', '.DS_Store', 'Thumbs.db'];
     // A lone top-level folder with one of these names is pack content, not a wrapper.
     private const SERVER_ROOT_FOLDERS = [
@@ -75,7 +75,7 @@ class ModpackInstallService
         // reload, or cache backend mismatch cannot strand a queued install. Keep the
         // old cache lookup only so jobs queued by an older build can still finish.
         if (empty($spec)) {
-            $spec = Cache::pull("modpack-manager:install-spec:{$record->id}") ?? [];
+            $spec = Cache::pull("packmaster:install-spec:{$record->id}") ?? [];
         }
 
         if (empty($spec) || empty($spec['provider'])) {
@@ -191,7 +191,7 @@ class ModpackInstallService
             }
 
             $response = Http::withHeaders([
-                'User-Agent' => 'pelican-modpack-manager/1.6.9',
+                'User-Agent' => 'pelican-packmaster/1.6.9',
                 'Accept' => 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.8',
             ])->withOptions([
                 'allow_redirects' => [
@@ -628,7 +628,7 @@ class ModpackInstallService
         $record->appendLog('Saving configuration files before install…');
 
         $saved = [];
-        foreach (config('modpack-manager.preserved_files', []) as $filename) {
+        foreach (config('packmaster.preserved_files', []) as $filename) {
             try {
                 $content = $this->fileRepo->getContent('/' . $filename, 5 * 1024 * 1024);
                 $saved[$filename] = (string) $content;
@@ -638,14 +638,14 @@ class ModpackInstallService
             }
         }
 
-        Cache::put("modpack-manager:config:{$record->id}", $saved, now()->addHours(2));
+        Cache::put("packmaster:config:{$record->id}", $saved, now()->addHours(2));
 
         try {
             $properties = (string) $this->fileRepo->getContent('/server.properties', 5 * 1024 * 1024);
-            Cache::put("modpack-manager:server-properties:{$record->id}", $properties, now()->addHours(2));
+            Cache::put("packmaster:server-properties:{$record->id}", $properties, now()->addHours(2));
             $record->appendLog('  Saved server.properties for safe settings merge.');
         } catch (Throwable) {
-            Cache::forget("modpack-manager:server-properties:{$record->id}");
+            Cache::forget("packmaster:server-properties:{$record->id}");
             $record->appendLog('  Skip (not found): server.properties');
         }
 
@@ -811,7 +811,7 @@ class ModpackInstallService
 
     private function isEggSwitchingDisabled(): bool
     {
-        return (bool) config('modpack-manager.disable_egg_switching', false);
+        return (bool) config('packmaster.disable_egg_switching', false);
     }
 
     private function keepStagingDir(ModpackInstall $record): string
@@ -829,7 +829,7 @@ class ModpackInstallService
             return [];
         }
 
-        $alwaysPreserved = array_map('strtolower', (array) config('modpack-manager.preserved_files', []));
+        $alwaysPreserved = array_map('strtolower', (array) config('packmaster.preserved_files', []));
         $clean = [];
 
         foreach ($raw as $item) {
@@ -1061,7 +1061,7 @@ class ModpackInstallService
         $keep = [];
 
         if (!($options['delete_world'] ?? false)) {
-            $oldProperties = Cache::get("modpack-manager:server-properties:{$record->id}");
+            $oldProperties = Cache::get("packmaster:server-properties:{$record->id}");
             if (is_string($oldProperties)) {
                 $values = $this->parseServerProperties($oldProperties);
                 $levelName = trim((string) ($values['level-name'] ?? ''));
@@ -1317,7 +1317,7 @@ class ModpackInstallService
 
         $keptServerProperties = $this->restoreStagedKeepEntries($record);
 
-        $saved = Cache::get("modpack-manager:config:{$record->id}", []);
+        $saved = Cache::get("packmaster:config:{$record->id}", []);
 
         foreach ($saved as $filename => $content) {
             try {
@@ -1340,7 +1340,7 @@ class ModpackInstallService
 
     private function restoreSafeServerProperties(ModpackInstall $record, bool $keepWorld): void
     {
-        $old = Cache::get("modpack-manager:server-properties:{$record->id}");
+        $old = Cache::get("packmaster:server-properties:{$record->id}");
         if (!is_string($old) || $old === '') {
             return;
         }
@@ -1355,7 +1355,7 @@ class ModpackInstallService
         $merged = $current;
         $applied = [];
 
-        foreach (config('modpack-manager.preserved_server_properties', []) as $key) {
+        foreach (config('packmaster.preserved_server_properties', []) as $key) {
             $key = trim((string) $key);
             if ($key === '' || !array_key_exists($key, $oldValues)) {
                 continue;
@@ -1468,8 +1468,8 @@ class ModpackInstallService
         $this->writeInstalledMetadata($record);
         $this->recordPackMods($record);
 
-        Cache::forget("modpack-manager:config:{$record->id}");
-        Cache::forget("modpack-manager:server-properties:{$record->id}");
+        Cache::forget("packmaster:config:{$record->id}");
+        Cache::forget("packmaster:server-properties:{$record->id}");
 
         $record->update(['progress' => 98]);
         $record->markStepDone('finalize');
@@ -1732,7 +1732,7 @@ class ModpackInstallService
      */
     private function writeInstalledMetadata(ModpackInstall $record): void
     {
-        if (!config('modpack-manager.store_metadata', false)) {
+        if (!config('packmaster.store_metadata', false)) {
             return;
         }
 
@@ -2108,7 +2108,7 @@ class ModpackInstallService
 
         $tags = is_array($egg->tags) ? $egg->tags : [];
         $requiredTags = array_values(array_filter(
-            array_map(fn ($tag) => trim((string) $tag), config('modpack-manager.required_egg_tags', ['minecraft'])),
+            array_map(fn ($tag) => trim((string) $tag), config('packmaster.required_egg_tags', ['minecraft'])),
             fn ($tag) => $tag !== ''
         ));
         $normalizedTags = array_map(fn ($tag) => strtolower(trim((string) $tag)), $tags);
@@ -2289,7 +2289,7 @@ class ModpackInstallService
         $prefix .= '.';
 
         try {
-            $xml = Cache::remember('modpack-manager:neoforge-maven-metadata', now()->addHour(), fn () => Http::timeout(15)
+            $xml = Cache::remember('packmaster:neoforge-maven-metadata', now()->addHour(), fn () => Http::timeout(15)
                 ->get('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml')
                 ->throw()
                 ->body());
@@ -3116,7 +3116,7 @@ SCRIPT;
               . "Modpack Manager will try to switch this server to a matching loader egg\n"
               . "and reinstall so the loader server is installed automatically. If that\n"
               . "step is skipped (no matching egg), set your loader to the version above.\n";
-        try { $this->fileRepo->putContent('/modpack-manager-README.txt', $note); } catch (Throwable) {}
+        try { $this->fileRepo->putContent('/packmaster-README.txt', $note); } catch (Throwable) {}
     }
 
     private function assembleModrinth(ModpackInstall $record): void
@@ -3169,7 +3169,7 @@ SCRIPT;
               . "Modpack Manager will try to switch this server to a matching loader egg\n"
               . "and reinstall so the loader server is installed automatically. If that\n"
               . "step is skipped (no matching egg), set your loader per the dependencies above.\n";
-        try { $this->fileRepo->putContent('/modpack-manager-README.txt', $note); } catch (Throwable) {}
+        try { $this->fileRepo->putContent('/packmaster-README.txt', $note); } catch (Throwable) {}
     }
 
     /**
@@ -3271,7 +3271,7 @@ SCRIPT;
         $note = "Installed from an FTB pack by Modpack Manager.\n"
               . 'Minecraft: ' . ($plan['mc'] ?? 'unknown') . ' / loader: ' . ($plan['loader'] ?? 'unknown') . ' ' . ($plan['version'] ?? '') . "\n\n"
               . "Modpack Manager will try to switch this server to a matching loader egg and reinstall.\n";
-        try { $this->fileRepo->putContent('/modpack-manager-README.txt', $note); } catch (Throwable) {}
+        try { $this->fileRepo->putContent('/packmaster-README.txt', $note); } catch (Throwable) {}
     }
 
     /**
@@ -3342,7 +3342,7 @@ SCRIPT;
         $note = "Installed from an ATLauncher pack by Modpack Manager.\n"
               . 'Minecraft: ' . ($plan['mc'] ?? 'unknown') . ' / loader: ' . ($plan['loader'] ?? 'unknown') . ' ' . ($plan['version'] ?? '') . "\n\n"
               . "Modpack Manager will try to switch this server to a matching loader egg and reinstall.\n";
-        try { $this->fileRepo->putContent('/modpack-manager-README.txt', $note); } catch (Throwable) {}
+        try { $this->fileRepo->putContent('/packmaster-README.txt', $note); } catch (Throwable) {}
     }
 
     /**
@@ -3368,7 +3368,7 @@ SCRIPT;
     private function mergeOverrides(ModpackInstall $record): void
     {
         try {
-            $moved = $this->moveExtractedIntoRoot('/overrides', '/', config('modpack-manager.preserved_files', []));
+            $moved = $this->moveExtractedIntoRoot('/overrides', '/', config('packmaster.preserved_files', []));
             $this->fileRepo->deleteFiles('/', ['overrides']);
 
             if ($moved > 0) {
@@ -3761,7 +3761,7 @@ SCRIPT;
         for ($attempt = 1; $attempt <= 3 && !empty($pending); $attempt++) {
             $responses = Http::pool(fn ($pool) => array_map(
                 fn ($index) => $pool->as((string) $index)
-                    ->withHeaders(['User-Agent' => 'pelican-modpack-manager/1.6.9'])
+                    ->withHeaders(['User-Agent' => 'pelican-packmaster/1.6.9'])
                     ->connectTimeout(10)
                     ->timeout(60)
                     ->get((string) $pending[$index]['url']),
@@ -3906,7 +3906,7 @@ SCRIPT;
                         $lastCancelCheck = 0.0;
                         $requests[] = $pool->as((string) $index)
                             ->withHeaders([
-                                'User-Agent' => 'pelican-modpack-manager/1.6.9',
+                                'User-Agent' => 'pelican-packmaster/1.6.9',
                             ])
                             ->withOptions([
                                 'progress' => function () use ($record, &$lastCancelCheck): void {
@@ -4015,7 +4015,7 @@ SCRIPT;
     {
         return max(
             1,
-            (int) config('modpack-manager.remote_download_concurrency', self::DEFAULT_REMOTE_DOWNLOAD_CONCURRENCY)
+            (int) config('packmaster.remote_download_concurrency', self::DEFAULT_REMOTE_DOWNLOAD_CONCURRENCY)
         );
     }
 
@@ -4025,7 +4025,7 @@ SCRIPT;
             1,
             min(
                 8,
-                (int) config('modpack-manager.panel_fallback_concurrency', self::DEFAULT_PANEL_FALLBACK_CONCURRENCY)
+                (int) config('packmaster.panel_fallback_concurrency', self::DEFAULT_PANEL_FALLBACK_CONCURRENCY)
             )
         );
     }

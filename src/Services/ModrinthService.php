@@ -18,11 +18,11 @@ class ModrinthService
     public function __construct()
     {
         $headers = [
-            'User-Agent' => 'pelican-modpack-manager/1.7.3 (+https://github.com/cosmii02/pelican-modpackmanager)',
+            'User-Agent' => 'pelican-packmaster/1.7.3 (+https://github.com/davisschenk/pelican-packmaster)',
             'Accept'     => 'application/json',
         ];
 
-        $token = config('modpack-manager.modrinth_token');
+        $token = config('packmaster.modrinth_token');
         if (!empty($token)) {
             $headers['Authorization'] = $token;
         }
@@ -41,7 +41,7 @@ class ModrinthService
      */
     public function getMinecraftVersions(): array
     {
-        $cacheKey = 'modpack-manager:modrinth:mc-versions';
+        $cacheKey = 'packmaster:modrinth:mc-versions';
 
         if ($cached = Cache::get($cacheKey)) {
             return $cached;
@@ -192,7 +192,7 @@ class ModrinthService
      */
     public function getCategories(): array
     {
-        $cacheKey = 'modpack-manager:modrinth:categories';
+        $cacheKey = 'packmaster:modrinth:categories';
 
         if ($cached = Cache::get($cacheKey)) {
             return $cached;

@@ -46,12 +46,12 @@ class CurseForgeService
 
     public static function isConfigured(): bool
     {
-        return !empty(config('modpack-manager.curseforge_api_key'));
+        return !empty(config('packmaster.curseforge_api_key'));
     }
 
     public function __construct()
     {
-        $apiKey = config('modpack-manager.curseforge_api_key');
+        $apiKey = config('packmaster.curseforge_api_key');
 
         if (empty($apiKey)) {
             throw new RuntimeException('CurseForge API key is not configured. Please add it in Admin → Plugins → Modpack/Mod/Plugin Manager.');
@@ -261,7 +261,7 @@ class CurseForgeService
      */
     public function getMinecraftVersions(): array
     {
-        $cacheKey = 'modpack-manager:curseforge:mc-versions';
+        $cacheKey = 'packmaster:curseforge:mc-versions';
 
         if ($cached = Cache::get($cacheKey)) {
             return $cached;
@@ -308,7 +308,7 @@ class CurseForgeService
      */
     public function getCategories(): array
     {
-        $cacheKey = 'modpack-manager:curseforge:categories';
+        $cacheKey = 'packmaster:curseforge:categories';
 
         if ($cached = Cache::get($cacheKey)) {
             return $cached;
@@ -356,7 +356,7 @@ class CurseForgeService
             return [];
         }
 
-        $cacheKey = "modpack-manager:curseforge:content-categories:{$classId}";
+        $cacheKey = "packmaster:curseforge:content-categories:{$classId}";
 
         if ($cached = Cache::get($cacheKey)) {
             return $cached;

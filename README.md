@@ -1,4 +1,22 @@
-# Pelican Modpack Manager
+# Packmaster
+
+Painless Minecraft modpack hosting for [Pelican](https://pelican.dev).
+
+Packmaster is a fork of [Modpack Manager](https://github.com/cosmii02/pelican-modpackmanager) by cosmii02, which provides the pack browser and installer. The fork is adding automatic updates with rollback and one-step server creation; neither is finished yet.
+
+Do not install it next to Modpack Manager: both use the same PHP namespace and database tables.
+
+## Dedicated install queue
+
+Installs can take an hour. Set `PACKMASTER_QUEUE_CONNECTION=packmaster` in the panel's `.env` to give them their own database queue, and run a worker for it:
+
+```console
+php artisan queue:work packmaster --timeout=3600
+```
+
+This is needed for install tracking and cancellation to work when the panel's own queue uses Redis.
+
+## Pack browser and installer
 
 Browse, install, update and switch Minecraft modpacks directly from the Pelican server panel.
 

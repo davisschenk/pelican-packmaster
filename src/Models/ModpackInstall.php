@@ -63,7 +63,7 @@ class ModpackInstall extends Model
      * into each server's own files when `store_metadata` is enabled. Lets the
      * Modpacks page recover the current pack when no DB record exists.
      */
-    public const METADATA_FILE = '/.modpack-manager.json';
+    public const METADATA_FILE = '/.packmaster.json';
 
     /**
      * Build the JSON payload describing this install for the on-disk metadata file.
@@ -73,7 +73,7 @@ class ModpackInstall extends Model
     public function toMetadata(): array
     {
         return [
-            'managed_by'   => 'modpack-manager',
+            'managed_by'   => 'packmaster',
             'provider'     => $this->provider,
             'modpack_id'   => $this->modpack_id,
             'name'         => $this->modpack_name,

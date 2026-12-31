@@ -7,11 +7,26 @@ use Illuminate\Support\ServiceProvider;
 
 class ModpackManagerServiceProvider extends ServiceProvider
 {
+    /** Longer than InstallModpackJob::$timeout, so a running install is never handed out twice. */
+    private const QUEUE_RETRY_AFTER = 3900;
+
+    public function register(): void
+    {
+        config()->set('queue.connections.packmaster', [
+            'driver' => 'database',
+            'connection' => null,
+            'table' => 'jobs',
+            'queue' => 'packmaster',
+            'retry_after' => self::QUEUE_RETRY_AFTER,
+            'after_commit' => false,
+        ]);
+    }
+
     public function boot(): void
     {
-        // Pelican auto-discovers plugin config (`config/modpack-manager.php` is
-        // loaded into the `modpack-manager` config key before providers are
-        // registered), views (under the `modpack-manager::` namespace),
+        // Pelican auto-discovers plugin config (`config/packmaster.php` is
+        // loaded into the `packmaster` config key before providers are
+        // registered), views (under the `packmaster::` namespace),
         // migrations and artisan commands, so none of that is registered here.
         // We only need to wire up our scheduled task.
         $this->scheduleUpdateChecks();
@@ -23,16 +38,16 @@ class ModpackManagerServiceProvider extends ServiceProvider
      */
     private function scheduleUpdateChecks(): void
     {
-        if (!config('modpack-manager.update_checks_enabled', true)) {
+        if (!config('packmaster.update_checks_enabled', true)) {
             return;
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            $event = $schedule->command('modpack-manager:check-updates')
+            $event = $schedule->command('packmaster:check-updates')
                 ->withoutOverlapping()
                 ->runInBackground();
 
-            match (config('modpack-manager.update_check_frequency', 'daily')) {
+            match (config('packmaster.update_check_frequency', 'daily')) {
                 'hourly'          => $event->hourly(),
                 'every_six_hours' => $event->everySixHours(),
                 'twice_daily'     => $event->twiceDaily(),

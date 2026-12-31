@@ -37,6 +37,10 @@ class InstallModpackJob implements ShouldQueue
         array $spec = []
     ) {
         $this->spec = $spec;
+
+        $connection = config('packmaster.queue_connection');
+        $this->onConnection($connection);
+        $this->onQueue($connection === 'packmaster' ? 'packmaster' : 'default');
     }
 
     public function handle(ModpackInstallService $installService): void

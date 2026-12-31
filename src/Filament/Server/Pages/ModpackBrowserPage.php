@@ -49,13 +49,13 @@ class ModpackBrowserPage extends Page
 
     /**
      * Sidebar position is admin-configurable via the plugin settings (persisted
-     * as MODPACK_MANAGER_NAV_SORT). Lower numbers sit higher in the sidebar.
+     * as PACKMASTER_NAV_SORT). Lower numbers sit higher in the sidebar.
      */
     public static function getNavigationSort(): ?int
     {
-        return (int) config('modpack-manager.navigation_sort', static::$navigationSort);
+        return (int) config('packmaster.navigation_sort', static::$navigationSort);
     }
-    protected string         $view            = 'modpack-manager::filament.server.pages.modpack-browser-page';
+    protected string         $view            = 'packmaster::filament.server.pages.modpack-browser-page';
 
     // ─── State ────────────────────────────────────────────────────────────────
 
@@ -170,7 +170,7 @@ class ModpackBrowserPage extends Page
      */
     private static function eggHasAllowedTag(Server $server): bool
     {
-        $required = array_map('strtolower', config('modpack-manager.required_egg_tags', ['minecraft']));
+        $required = array_map('strtolower', config('packmaster.required_egg_tags', ['minecraft']));
 
         if (empty($required)) {
             return true;
@@ -245,9 +245,9 @@ class ModpackBrowserPage extends Page
         }
 
         // No usable DB record? When the admin has enabled file-backed metadata,
-        // recover the current pack from the server's own .modpack-manager.json so
+        // recover the current pack from the server's own .packmaster.json so
         // the banner + update tracking survive lost install records.
-        if (!$this->installedModpack && !$this->isInstalling && config('modpack-manager.store_metadata', false)) {
+        if (!$this->installedModpack && !$this->isInstalling && config('packmaster.store_metadata', false)) {
             $this->loadInstalledFromMetadata($server);
         }
 
@@ -261,7 +261,7 @@ class ModpackBrowserPage extends Page
 
     public function getPreservedFilesProperty(): array
     {
-        return config('modpack-manager.preserved_files', []);
+        return config('packmaster.preserved_files', []);
     }
 
     public function getInstallStepLabels(): array
@@ -768,7 +768,7 @@ class ModpackBrowserPage extends Page
             'deleteWorld' => $this->deleteWorld,
             'deleteBackups' => $this->deleteBackups,
             'backupCount' => count($this->selectedBackupIds),
-            'eggSwitchingDisabled' => (bool) config('modpack-manager.disable_egg_switching', false),
+            'eggSwitchingDisabled' => (bool) config('packmaster.disable_egg_switching', false),
         ];
     }
 
@@ -1032,7 +1032,7 @@ class ModpackBrowserPage extends Page
         $this->installStartedAt = (int) ($record->created_at->valueOf());
         $this->installElapsed   = 0;
 
-        InstallModpackJob::dispatch($record->id, $installOptions, $spec)->onQueue('default');
+        InstallModpackJob::dispatch($record->id, $installOptions, $spec);
 
         Notification::make()
             ->title("Installing {$modpackName}…")
@@ -1219,7 +1219,7 @@ class ModpackBrowserPage extends Page
             $record->appendLog($foundQueueJob
                 ? 'Cancelled before the queued installer started.'
                 : 'Cancelled; no running queue job remained.');
-            \Illuminate\Support\Facades\Cache::forget("modpack-manager:install-spec:{$record->id}");
+            \Illuminate\Support\Facades\Cache::forget("packmaster:install-spec:{$record->id}");
             $this->closeInstallConsole();
             return;
         }
@@ -1367,7 +1367,7 @@ class ModpackBrowserPage extends Page
                 }
             }
 
-            $alwaysPreserved = array_map('strtolower', (array) config('modpack-manager.preserved_files', []));
+            $alwaysPreserved = array_map('strtolower', (array) config('packmaster.preserved_files', []));
             $nonWorldDirs = [
                 'mods', 'config', 'defaultconfigs', 'libraries', 'logs', 'plugins',
                 'versions', 'kubejs', 'resourcepacks', 'datapacks', 'shaderpacks',
@@ -1524,7 +1524,7 @@ class ModpackBrowserPage extends Page
                 ?: 'Install stopped making progress — the queue worker may not be running. Marked failed automatically.',
         ]);
         $record->appendLog('Auto-failed: no progress for over ' . (self::STALE_AFTER_SECONDS / 60) . ' minutes.');
-        \Illuminate\Support\Facades\Cache::forget("modpack-manager:install-spec:{$record->id}");
+        \Illuminate\Support\Facades\Cache::forget("packmaster:install-spec:{$record->id}");
     }
 
     /**
@@ -1558,7 +1558,7 @@ class ModpackBrowserPage extends Page
      */
     private function writeInstalledMetadata(Server $server, ModpackInstall $record): void
     {
-        if (!config('modpack-manager.store_metadata', false)) {
+        if (!config('packmaster.store_metadata', false)) {
             return;
         }
 

@@ -751,7 +751,7 @@
                         <div class="mpm-term">
                             <div class="mpm-term__bar">
                                 <span class="mpm-term__dots"><i></i><i></i><i></i></span>
-                                <span class="mpm-term__title">modpack-manager · install.log</span>
+                                <span class="mpm-term__title">packmaster · install.log</span>
                                 <span class="mpm-term__count">{{ count($debugLog) }} lines</span>
                             </div>
                             <div class="mpm-term__body" x-ref="termBody">
@@ -1240,7 +1240,7 @@
                     </span>
                 </label>
 
-                @if(config('modpack-manager.disable_egg_switching', false))
+                @if(config('packmaster.disable_egg_switching', false))
                     <div class="mpm-info-note">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span><strong>No egg switching</strong> is enabled in plugin settings. Installing will not switch this server's egg, change its variables/startup, or run an egg reinstall.</span>
@@ -1597,7 +1597,7 @@
                 <div class="mpm-term" style="width:100%;">
                     <div class="mpm-term__bar">
                         <span class="mpm-term__dots"><i></i><i></i><i></i></span>
-                        <span class="mpm-term__title">modpack-manager · install.log</span>
+                        <span class="mpm-term__title">packmaster · install.log</span>
                         <span class="mpm-term__count">{{ count($lastLog) }} lines</span>
                     </div>
                     <div class="mpm-term__body" style="height:46vh;">

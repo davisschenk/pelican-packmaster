@@ -1,5 +1,5 @@
 # Local/CI build artifacts
-/modpack-manager.zip
+/packmaster.zip
 /build/
 /update.json
 .DS_Store
