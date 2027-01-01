@@ -645,10 +645,6 @@
         }
     }"
     x-init="
-        document.documentElement.style.setProperty('background', '#050506', 'important');
-        document.documentElement.style.setProperty('background-color', '#050506', 'important');
-        document.body.style.setProperty('background', '#050506', 'important');
-        document.body.style.setProperty('background-color', '#050506', 'important');
         $watch('$wire.debugLog', () => scrollDebugToBottom());
     "
 >

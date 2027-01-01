@@ -394,12 +394,6 @@
 <div
     class="mpm"
     x-data="{ filtersOpen: false, drawerOpen: @entangle('showModal'), infoOpen: @entangle('showInfoModal'), installing: false }"
-    x-init="
-        document.documentElement.style.setProperty('background', '#050506', 'important');
-        document.documentElement.style.setProperty('background-color', '#050506', 'important');
-        document.body.style.setProperty('background', '#050506', 'important');
-        document.body.style.setProperty('background-color', '#050506', 'important');
-    "
 >
 @php
     $isPlugins = $mode === 'plugins';

@@ -46,6 +46,7 @@ class PackUpdatesPage extends Page
         return ModpackBrowserPage::canAccess();
     }
 
+    /** The panel draws actions as bare icons by default; these need their labels. */
     protected function getHeaderActions(): array
     {
         $server = $this->server();
@@ -55,11 +56,15 @@ class PackUpdatesPage extends Page
         return [
             Action::make('check')
                 ->label('Check now')
+                ->icon('tabler-refresh')
+                ->button()
                 ->color('gray')
                 ->visible($this->policy() !== null)
                 ->action(fn () => $this->attempt(fn () => app(PackPlanner::class)->check($server))),
             Action::make('approve')
                 ->label('Approve update')
+                ->icon('tabler-check')
+                ->button()
                 ->visible($pending !== null && !$pending->approved)
                 ->requiresConfirmation()
                 ->modalDescription("{$pending?->approval_reason} A backup is taken first, but anything built after the update is lost if you go back.")
@@ -70,6 +75,8 @@ class PackUpdatesPage extends Page
                 })),
             Action::make('settings')
                 ->label('Update settings')
+                ->icon('tabler-settings')
+                ->button()
                 ->color('gray')
                 ->visible(!$declared && PackPolicies::installed($server) !== null)
                 ->fillForm(fn () => ['enabled' => $this->policy() !== null] + (StoredPackPolicy::firstWhere('server_id', $server->id)?->settings ?? []) + [
@@ -103,6 +110,8 @@ class PackUpdatesPage extends Page
     {
         return Action::make('updateNow')
             ->label('Install now')
+            ->icon('tabler-download')
+            ->button()
             ->requiresConfirmation()
             ->modalDescription('The server restarts now, after a 60 second warning to anyone playing.')
             ->action(fn (array $arguments) => $this->attempt(function () use ($arguments) {
@@ -118,6 +127,8 @@ class PackUpdatesPage extends Page
     {
         return Action::make('undo')
             ->label('Roll back')
+            ->icon('tabler-arrow-back-up')
+            ->button()
             ->color('danger')
             ->requiresConfirmation()
             ->modalDescription('This restores the backup from before the update. Everything done in the world since then is lost.')
